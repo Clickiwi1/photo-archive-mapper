@@ -1,0 +1,14 @@
+# Search and exhibition curation
+
+## Query pipeline
+Preserve the exact query. Parse object, scene, action, spatial relation, mood, composition, time and explicit exclusions. Retrieve candidates by multilingual image/text embeddings, FTS5 over captions and tags, and exact structured metadata. Fuse ranks (e.g. reciprocal rank fusion); rerank top candidates using a local vision-language model where available. Do not equate similarity with confidence. For negations and counts, check candidate evidence separately and expose unknowns. Never silently relax a hard constraint. If results are sparse, offer a separately labeled broader search.
+
+Support plural/singular, synonyms, spelling variants, mixed languages and optional local translation. Search must not depend on exact tag matches. Benchmark Russian, English, PT-PT and German independently. Use model-specific token limits; split long exhibition descriptions into concepts rather than truncating silently.
+
+## Taxonomy
+Multi-label and extensible: birds, wildlife, pets, cats, dogs, insects, plants, trees, grasses, flowers, architecture, interior, windows, houses, lamps, light, sun, objects, tools, occupations, transport, landmarks, underwater, rain, overcast, clouds, traditions, culture, couples, weddings, books, people, apparent adult/child and apparent gender presentation, actions, visual style, genre, mood, color, composition. Do not infer identity or sensitive characteristics; uncertain visual attributes remain unknown. Species, landmark and occupation labels require evidence and are suggestions, not facts. Store user corrections separately and prioritize them.
+
+## Exhibition workflow
+One text field is sufficient to start. Defaults: show ranked candidates, no hard count or format restriction unless requested. Allow optional count, print size, orientation, color, date, availability and RAW requirements. Break theme into motifs; search each motif and the full theme; diversify by visual similarity, burst and motif. Offer an ordered shortlist, alternates and rationale for each selection. Assess pixel dimensions and requested print PPI (pixels / inches), clipping and blur only as advisory. Do not infer artistic merit from technical scores. Avoid automatic cropping. Save selections as virtual collections and export copies only to a user-approved new destination with collision-safe names and manifest. Support user rejection, manual reorder and revised search from selected examples.
+
+Examples: “птицы в полёте”, “окно, дождь, без людей”, “Geometria da luz”, “Einsamkeit in der Großstadt”, “the passage of time”, “традиционные ремёсла Португалии”, “wabi-sabi: imperfect textures and quiet light”. Return thumbnail, path, volume availability, relevance explanation, source metadata and uncertainty. No results is a valid outcome.
