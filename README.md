@@ -1,4 +1,4 @@
-ф# Photo Archive Mapper v0.4.1
+# Photo Archive Mapper v0.4.1
 
 A local photo catalogue for Windows with AI-powered visual search, multi-drive indexing and virtual exhibition collections. Find photographs by their contents or a creative theme, even when their filenames contain no useful description.
 
