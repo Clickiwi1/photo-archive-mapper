@@ -1,0 +1,6 @@
+-r requirements.txt
+torch>=2.6,<3
+transformers>=4.51,<5
+sentencepiece>=0.2,<1
+rawpy>=0.24,<1
+pillow-heif>=0.22,<2

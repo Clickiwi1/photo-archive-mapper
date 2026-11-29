@@ -3,7 +3,7 @@ name: photo-archive-mapper
 description: Plan, build and operate a local Windows photo archive inventory, multilingual visual semantic search and exhibition curator. Use for scanning photo folders, finding photographs by content, mapping storage, preserving metadata and assembling virtual collections.
 compatibility: Local filesystem agent on Windows; implementation requires Python and approved local model dependencies.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 # Photo Archive Mapper
 
@@ -24,4 +24,4 @@ metadata:
 7. Verify on a small approved sample before scaling. Test original hashes, existing XMP preservation, interrupted/resumed scan, offline drives, malformed files, Unicode paths, RAW decoding, query exclusions, language retrieval and duplicate handling. Report actual test results, not assumed success.
 
 ## Implementation guidance
-Read [design](references/design.md), [search and curation](references/search.md), [metadata safety](references/safety.md) and [acceptance tests](references/testing.md) before implementing or operating the relevant stages. This skill is an instruction package, not an installed search engine. If the application does not exist, implement a minimal runnable prototype first and label unavailable capabilities. Never claim that indexing or semantic search has run unless observed.
+Read [design](references/design.md), [search and curation](references/search.md), [metadata safety](references/safety.md) and [acceptance tests](references/testing.md) before implementing or operating the relevant stages. This repository includes a runnable prototype; see README for limitations. If the application does not exist, implement a minimal runnable prototype first and label unavailable capabilities. Never claim that indexing or semantic search has run unless observed.
