@@ -1,95 +1,193 @@
-# Photo Archive Mapper v0.4.0
+ф# Photo Archive Mapper v0.4.1
 
-Local Windows photo inventory and experimental multilingual visual search. Includes Agent Skill and Python application. No original file or existing metadata is written by the application.
+A local photo catalogue for Windows with AI-powered visual search, multi-drive indexing and virtual exhibition collections. Find photographs by their contents or a creative theme, even when their filenames contain no useful description.
 
-## Запуск на Windows
-1. Установите Python 3.12 (64-bit) с python.org, включая launcher `py`, если он ещё не установлен.
-2. Распакуйте архив. Для визуального поиска один раз запустите `install-ai-windows.bat` (если окружение ещё не создано, сначала запустите `start-windows.bat`, затем остановите сервер Ctrl+C).
-3. Запустите `start-windows.bat`. Откроется http://127.0.0.1:8765. Не закрывайте окно сервера во время работы.
+The project includes a Python application with a local browser interface and an Agent Skill (`SKILL.md`). It does not modify original photographs or existing metadata.
 
-## Порядок работы: кнопки 1–8
-| № | Кнопка | Действие |
-|---|---|---|
-| 1 | Скачать модель ИИ | Первый запуск: подтвердите загрузку весов из интернета. Фото не передаются. Дождитесь `AI model ready`. |
-| 2 | Повторить загрузку из кэша | Резервная кнопка «Повторить загрузку из кэша»: используйте только при ошибке автоматической загрузки. Если кэша нет, используйте 1. |
-| 3 | Сканировать папку / диск | Введите путь, например `D:\Photos`, подтвердите и дождитесь итогового отчёта. Начните с 20–100 фото. Если ранее сканировали без модели, повторите после её загрузки. |
-| 4 | Обновить карту | Необязательно: показывает количество файлов и объём по корневым папкам. |
-| 5 | Найти | Введите фразу или тему, выберите режим, лимит и исключение точных дубликатов. Для визуального режима нужна загруженная модель и индекс с векторами. |
-| 6 | Выбрать все | Необязательно: отмечает все кадры текущей выдачи. Можно отметить только нужные вручную. |
-| 7 | Сохранить выбранные | Введите название коллекции и сохраните отмеченные кадры. Оригиналы не копируются и не изменяются. |
-| 8 | Открыть коллекции | Показывает список сохранённых коллекций. Кнопки 8.1, 8.2 и т. д. открывают список путей соответствующей коллекции. |
+**Version:** 0.4.1 · **Platform:** Windows · **Status:** working prototype; visual search is experimental.
 
-Кнопки 1 и 2 — альтернативы, а не два обязательных последовательных шага. При поиске только по имени и метаданным пропустите обе. Кнопки 4 и 6 необязательны; существующие коллекции можно открыть сразу кнопкой 8. После каждого запуска сервера модель автоматически загружается из локального кэша, без скачивания из интернета. Дождитесь `AI model ready`. Во время загрузки сканирование и поиск заблокированы. Если загрузка не удалась, можно повторить её кнопкой 2, скачать веса кнопкой 1 или использовать текстовый режим. При отсутствии модели сканирование требует подтверждения и не создаёт визуальные векторы. Если запуск не удался, проверьте `startup.log`.
+## Features
 
-Индекс и миниатюры хранятся в `%LOCALAPPDATA%\PhotoArchiveMapper`. Модель — в стандартном кэше Hugging Face. Не публикуйте эти данные. Приложение слушает только loopback; не открывайте порт в сети. На CPU индексация может быть медленной. Для CUDA требуется совместимая установка PyTorch и драйверов.
+- Recursively scan multiple folders and drives, one after another, and update the shared catalogue automatically.
+- View indexed archives, photo counts, file sizes, scan dates and path availability.
+- Search by image content using [SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224), or by filenames and extracted metadata.
+- Restrict searches to a particular indexed folder or drive, or search the entire catalogue.
+- Detect exact duplicates using SHA-256 and optionally exclude them from search results.
+- Save selected photographs as virtual collections without copying or moving the originals.
+- Search cached thumbnails and visual indexes when original drives are disconnected.
+- Choose or relocate the catalogue storage folder without re-indexing, with transfer progress and confirmation.
+- View database size, thumbnail size, total catalogue size and available storage space.
+- Create daily database backups, export a complete catalogue ZIP, and restore or import a saved catalogue.
+- Use native folder and file selection dialogs for catalogue management and backup operations.
+- Switch between 12 interface languages; read plain-language tooltips on buttons.
 
-## Реализовано
-- Явно выбранные корневые папки, рекурсивная инвентаризация, SHA-256, миниатюры, частичное чтение EXIF, инкрементальная индексация по размеру и mtime.
-- SQLite, отчёт по корневым папкам, текстовый поиск по пути и извлечённым метаданным, экспериментальное ранжирование по SigLIP 2, исключение точных копий, виртуальные коллекции.
-- Поиск по сохранённым миниатюрам и векторам при отключении накопителя; доступность определяется по текущему пути, без стабильных идентификаторов диска.
-- RAW/HEIF декодирование через дополнительные зависимости, если формат поддерживается библиотекой. Ошибки сохраняются. RAW EXIF пока не извлекается.
+## Installation on Windows
 
-## Ограничения
-Это прототип, не завершённый DAM. Модель и Windows не были проверены в среде сборки; точность четырёх языков не измерена. Поиск использует единый текстовый вектор, а не логический анализ запроса: отрицания, количество объектов, профессии и художественный контекст не гарантируются. Нет автоматических тегов/описаний, полноценного ExifTool, GPS-карты, визуальных дубликатов, устойчивой идентификации томов, экспорта копий, XMP-записи, автоматического кураторского разнообразия и фильтров печати. Поиск линейный по векторам, поэтому масштабирование требует проверки. Индекс не содержит всех исходных EXIF/IPTC/XMP, однако оригиналы и sidecar-файлы не изменяются. Не запускайте с правами администратора. Избегайте изменения архива во время сканирования. Загрузка весов требует доверия к upstream и его условиям лицензии; зависимости заданы диапазонами, а не lockfile.
+1. Install [Python 3.12 (64-bit)](https://www.python.org/downloads/) with the Windows `py` launcher and Tkinter (Tcl/Tk).
+2. Download the release ZIP from [Releases](https://github.com/Clickiwi1/photo-archive-mapper/releases), if published, or download and extract the repository source.
+3. Extract the files to a writable folder, for example `D:\PhotoArchiveMapper`.
+4. For visual search and optional RAW/HEIF decoding, run `install-ai-windows.bat` once. This installs the additional Python packages and may require considerable download space.
+5. Run `start-windows.bat`. It creates the Python environment if necessary and installs the basic dependencies. The browser opens at <http://127.0.0.1:8765> after the server responds.
+6. Keep the command window open while using the application.
 
-## Development / GitHub
-`python -m pip install -r requirements.txt PyYAML` then `python scripts/validate.py` and `python -m unittest discover -s tests -v`.
-Commit the extracted directory contents including `.github`, not the archive alone. Agent Skill spec: https://agentskills.io/specification. No project license selected; upstream dependencies retain their own terms. Model weights are not bundled. See `references/` for target architecture, not a claim of current functionality.
+For filename and metadata search alone, step 4 may be skipped. Internet access is required for downloading dependencies and model weights. Once the AI model is cached, model loading uses local files.
 
-## Интерфейс v0.3.4: языки и подсказки
+## Quick start
 
-В правом верхнем углу выберите язык из списка. Доступны русский, английский, немецкий, европейский португальский, французский, итальянский, упрощённый китайский, арабский, испанский, турецкий, японский и польский. Выбор сохраняется в браузере для данного локального адреса. При смене языка страница не перезагружается, поисковая фраза и выбранные фотографии сохраняются. В арабском режиме текст читается справа налево, последовательность основных кнопок остаётся слева направо.
+At startup the application attempts to load the previously downloaded AI model automatically. On the first run, use button **1** if the model is not available. Wait until the model is ready before indexing for visual search.
 
-Наведите курсор на кнопку 1–8 или кнопку сохранённой коллекции, чтобы прочитать назначение. Подсказки доступны также при переходе клавишей Tab, в том числе у временно недоступных кнопок. Переводятся элементы интерфейса и штатные сообщения; исходные метаданные, имена файлов, пути и техническая диагностика сохраняются на исходном языке. Выбор языка интерфейса не изменяет модель ИИ и не гарантирует одинаковую точность поиска на всех языках.
+Enter the full paths of the folders or drives you want to catalogue, one per line:
 
-## v0.3.6 — оформление и исправление запуска
-Компактный логотип 105 px, favicon вкладки, единая синяя палитра кнопок и зелёные акценты. При загрузке модели некоторые операции временно заблокированы (приглушённый цвет); подсказки доступны и на заблокированных кнопках. Восстановлен переключатель языка и запуск JavaScript. Favicon относится к вкладке браузера, а не к значку командной строки Windows.
+```text
+D:\Photos
+E:\Photography
+F:\
+```
 
+Select button **3** to scan them. Start with a test folder containing 20–100 photos before scanning a large archive. The map and total count update as archives are processed. Then enter a search phrase, select a search mode and press button **5**.
 
-## v0.3.7 — единый цвет и локализация
-Все кнопки, включая недоступные и кнопки коллекций, имеют синий фон #001A41 (цвет логотипа). Недоступные действия обозначены пунктирной зелёной рамкой и не выполняются при нажатии. Переключатель языка обновляет кнопки, подсказки, статусы, счётчики и результаты без сброса запроса или выбора. Имена файлов, пользовательские названия коллекций, EXIF и исходные технические детали ошибок сохраняются без перевода.
+### Main controls
 
+Button labels below refer to the English workflow; the interface displays the chosen language.
 
-## v0.3.8 — Подсказки простым языком
-Наведите курсор на кнопку или перейдите к ней клавишей Tab. Подсказка объяснит действие, результат и условия его выполнения. Подсказки доступны на всех 12 языках интерфейса.
+| No. | Action | When to use it |
+| --- | --- | --- |
+| 1 | Download AI model | Download the model on the first run if it is not already available. Photos are not uploaded. |
+| 2 | Retry loading from cache | Retry if automatic loading fails. No model download is requested. |
+| 3 | Scan archives | Add the specified folders or drives, including subfolders, to the catalogue. |
+| 4 | Update all archives | Rescan previously registered, accessible archives. Disconnected archives remain indexed. |
+| 5 | Find | Search by content or filename/metadata, with the chosen scope and result limit. |
+| 6 | Select all | Select all photographs currently displayed in the results. |
+| 7 | Save selected | Enter a collection name and save the selected photographs as references. |
+| 8 | Open collections | Show saved collections; select one to view its original file paths. |
+| 9 | Change catalogue storage location | Copy the catalogue to a new folder and switch to it after restarting. |
+| 10 | Save backup settings | Save the backup destination and daily database backup preference. |
+| 11 | Create backup / export | Create a ZIP containing the database and cached thumbnails. |
+| 12 | Restore / import | Restore a ZIP or SQLite backup into a new folder and restart. |
 
-- **download**: Нажмите при первом запуске, если программа ещё не умеет искать по содержимому фото. Для скачивания нужен интернет. Ваши фотографии останутся на компьютере.
-- **load**: Нажмите, если программа не смогла сама запустить поиск по содержимому фото. Она попробует использовать уже скачанную модель. Интернет не нужен.
-- **scan**: Укажите папку или диск и нажмите эту кнопку. Программа найдёт фотографии, в том числе во вложенных папках, и добавит их в список для поиска. Она не перемещает и не изменяет оригиналы.
-- **map**: Нажмите, чтобы увидеть, какие папки и диски уже проверены, сколько фотографий найдено и сколько места они занимают. После нового сканирования нажмите ещё раз.
-- **search**: Напишите, что хотите найти, например «птицы в полёте» или «осень в городе». Программа покажет подходящие фотографии из уже проверенных папок.
-- **all**: Отметить все фотографии, которые сейчас показаны в результатах поиска. Ненужные кадры можно затем снять с выбора вручную.
-- **save**: Отметьте нужные фотографии и введите название коллекции. Нажмите, чтобы сохранить подборку, например для выставки. Сами фотографии останутся на своих местах.
-- **collections**: Показать подборки, которые вы сохранили раньше. Выберите название подборки, чтобы увидеть, где на компьютере находятся её фотографии.
+Buttons 1 and 2 are alternatives, not mandatory consecutive steps. Buttons 9–12 are optional maintenance actions. Hover over a button or use keyboard focus to read its tooltip. Temporarily unavailable actions have a dashed green border; the button background remains navy blue.
 
+## Searching photographs
 
-## v0.3.9 — несколько архивов и общая карта
+Choose visual search for queries such as:
 
-1. Дождитесь готовности модели ИИ. В поле «Папки и диски» введите полный путь к каждой папке или диску на отдельной строке (например, `D:\Photos` и `E:\`).
-2. Нажмите кнопку 3 «Сканировать архивы». Папки проверяются по очереди; после каждой попытки карта и общий счётчик обновляются автоматически. Ошибка одного архива не останавливает остальные.
-3. В карте видны ранее добавленные папки, число записей, объём, доступность и дата последнего завершённого сканирования. Для старых архивов дата неизвестна до следующей проверки. Если архив частично прочитан, это отмечено отдельно. Общий счётчик включает записи отключённых архивов и не удваивает одинаковые пути при пересечении папок; отдельные копии одного файла учитываются отдельно.
-4. Кнопка 4 «Обновить все архивы» повторно проверяет доступные ранее добавленные папки. Недоступные архивы остаются в каталоге; подключите диск и повторите обновление.
-5. В разделе поиска выберите «Все архивы» или конкретную папку/диск. Фильтр применяется до сортировки и ограничения количества результатов. Поиск охватывает проиндексированные фотографии, не выполняет поиск по ещё не проверенным файлам.
-6. Список накопителей показывает доступные буквы дисков Windows и ранее известные пути. Это проверка доступности пути, а не идентификация физического устройства по серийному номеру. Если внешнему диску назначена другая буква, не используйте прежний путь для другого диска; автоматическое сопоставление физических носителей пока отсутствует.
+| Search phrase | Intended subject |
+| --- | --- |
+| Birds flying against a cloudy sky | Birds, motion and weather |
+| A cat sitting by a window | Animals and interiors |
+| Geometry of light and shadow | Architecture, composition and lighting |
+| Autumn colours in the city | Seasonal scenes |
+| Solitude in an urban environment | Exhibition concepts and visual atmosphere |
+| Traditional crafts and tools | Culture and objects |
 
-Обновление: закройте старую программу, замените файлы и запустите `start-windows.bat`. Старая база дополняется таблицей истории без удаления фотографий, коллекций или миниатюр. Оригиналы не изменяются.
+The application ranks photographs by visual similarity to the text query. These are example queries, not guaranteed results. The similarity score is not a probability that an object is present. Review the selected photographs manually, especially for negative conditions such as “without people”, specific species or professions, and abstract exhibition themes.
 
-## Управление каталогом (v0.4.0)
+Choose filename and metadata search when looking for known file names or recorded metadata. The search scope covers indexed photographs only; it does not scan new files automatically. If photographs were indexed without the AI model, rescan them with the model ready to create visual indexes.
 
-Новый раздел находится после поиска и коллекций. Поля принимают полные пути Windows.
-- 9. Перенести каталог: введите путь к новой, ещё не существующей папке, например `D:\PAM-Catalogue`. Дождитесь сообщения о перезапуске. Закройте окно сервера, затем снова запустите `start-windows.bat`. Копируются база и миниатюры; исходный каталог остаётся на прежнем месте. После проверки новой базы старую копию можно удалить вручную, но не удаляйте `storage.json` из `%LOCALAPPDATA%\PhotoArchiveMapper`. Настройки хранятся там независимо от места каталога. Если новый диск отключён, запуск остановится с диагностикой вместо создания пустого каталога.
-- 10. Сохранить настройки: задайте отдельную папку для копий и включите или выключите автоматические копии. При включённой опции программа проверяет необходимость копирования при запуске и каждые пять минут работы. Создаётся одна согласованная копия SQLite в день по UTC, без миниатюр. Копии не удаляются автоматически. Ошибки записываются в startup.log.
-- 11. Создать копию / экспорт: создаётся ZIP с базой, включая поисковые векторы и коллекции, и миниатюрами. Оригиналы и модель ИИ в архив не входят. Храните копию на другом физическом накопителе.
-- 12. Восстановить / импортировать: укажите полный путь к ранее созданному ZIP или автоматической копии SQLite и новый каталог. После проверки структуры и целостности базы программа предложит перезапуск. Старый каталог не перезаписывается. При восстановлении SQLite миниатюры берутся из текущего каталога, если доступны; отсутствующие миниатюры можно создать повторным сканированием доступных оригиналов.
+## Catalogue map and archive history
 
-На другом компьютере установите приложение, при необходимости скачайте модель ИИ, импортируйте ZIP в новый каталог и перезапустите. Исходные абсолютные пути фотографий остаются прежними; если буквы дисков и папки отличаются, оригиналы могут отображаться недоступными. Автоматического переназначения путей и слияния каталогов в этой версии нет. Размеры базы и миниатюр и свободное место показываются в MiB, обновляются периодически.
+The catalogue is cumulative: scanning another archive adds to the existing database. Previously registered folders are retained, with their last completed scan dates where available. Repeated scans reuse unchanged valid entries. Overlapping folders do not duplicate an identical file path in the overall count; separate copies at different paths are separate entries.
 
+Drive availability is based on Windows drive letters and current paths, not physical device serial numbers. If a removable drive changes letter, the catalogue cannot automatically identify the new location. Do not reuse an old archive path for a different drive without checking it.
 
-## v0.4.1 — управление местом хранения
+## Catalogue storage
 
-- «Обзор…» открывает системное окно выбора. Для нового каталога выберите родительскую папку: программа предложит уникальную подпапку, путь можно исправить вручную. Новая папка не должна существовать. Для копий выберите существующую папку, для восстановления — файл ZIP или SQLite.
-- «Открыть текущую папку» открывает действующий каталог в проводнике Windows.
-- Кнопка 9 копирует базу и миниатюры, показывает этапы и процент переноса (10% — база, 85% — миниатюры по объёму, оставшиеся 5% — завершение). Не закрывайте программу до подтверждения. После 100% и сообщения с новым путём закройте командную строку и вновь запустите start-windows.bat. Старый каталог не удаляется.
-- Кнопка 10 сохраняет только настройки резервного копирования. Для импорта (12) укажите новую папку в разделе управления каталогом.
-- Размеры отображаются в локализованных десятичных единицах KB/MB/GB/TB; общий размер — база плюс миниатюры.
-- Системные диалоги требуют стандартный Python с Tkinter и интерактивный рабочий стол. На Windows их необходимо проверить вручную.
+The default catalogue directory is:
+
+```text
+%LOCALAPPDATA%\PhotoArchiveMapper\
+```
+
+| Item | Purpose |
+| --- | --- |
+| `archive.sqlite` | File paths, extracted metadata, visual vectors, archive history and collections |
+| `thumbs/` | Cached JPEG thumbnails |
+| `storage.json` | Storage and backup settings; remains in the default directory |
+| `backups/` | Default location of daily database backups, unless changed |
+
+The AI model uses the Hugging Face cache, separately from the catalogue. The original photographs remain in their original locations. The storage section displays sizes in automatically selected decimal KB, MB, GB or TB units. The total shown covers the database and thumbnails, not the model or backup files.
+
+### Move the catalogue to another drive
+
+1. In **Catalogue management**, use **Browse** next to the new catalogue path. Choose an existing parent folder; the application proposes a new subfolder. Alternatively enter a full path manually, such as `D:\PhotoArchiveMapper Catalogue`.
+2. The destination catalogue folder must not already exist and must be separate from the current catalogue.
+3. Press button **9** and wait for the progress indicator to reach 100% and the destination confirmation to appear. Do not close the programme during transfer.
+4. Close the server and restart `start-windows.bat`. Check the displayed current catalogue path and search a few previously indexed photos.
+5. Keep the original catalogue until you have verified the new one and made a backup. Never delete `storage.json` from the default directory when removing obsolete catalogue files.
+
+The database is copied using SQLite's backup mechanism and checked for integrity. Thumbnails are copied, and the original catalogue is retained. If the configured destination drive is unavailable at startup, the programme stops rather than silently opening a new empty catalogue. **Open current folder** opens the active catalogue in Windows Explorer.
+
+## Backup, export and restoration
+
+The backup section is separate from catalogue relocation. Button 10 does not change the catalogue location.
+
+| Contents | Daily SQLite backup | Full ZIP export |
+| --- | --- | --- |
+| Catalogue database, visual vectors and collections | Yes | Yes |
+| Extracted metadata and scan history | Yes | Yes |
+| Cached thumbnails | No | Yes |
+| Original photographs | No | No |
+| AI model weights | No | No |
+
+Select a backup folder, preferably on another physical drive, using **Browse**. Enable or disable daily backups and press button **10**. When enabled, the programme checks at startup and every five minutes while running and creates one database backup per UTC day. Existing backups are not automatically deleted.
+
+Press button **11** to create a full catalogue ZIP. To restore or transfer it to another computer, select the backup file using **Browse**, enter a new catalogue destination in the storage section, press button **12**, and restart after confirmation. Existing catalogues are not overwritten. SQLite-only restoration can reuse thumbnails from the active catalogue; missing thumbnails can require rescanning available originals.
+
+Original file paths are preserved on import. If the receiving computer has different drive letters or folder paths, originals may appear unavailable. Automatic path remapping and catalogue merging are not implemented. Back up your original photographs separately.
+
+## Interface languages
+
+Select the language in the upper-right corner. The preference is retained in the browser for the local address.
+
+English · Русский · Deutsch · Português (Portugal) · Français · Italiano · 简体中文 · العربية · Español · Türkçe · 日本語 · Polski.
+
+The interface, standard messages and tooltips are localised. Arabic uses right-to-left text while retaining the left-to-right numbered workflow. Filenames, paths, collection names, source metadata and low-level diagnostic messages are not translated. Interface localisation does not guarantee equal AI search accuracy in every language.
+
+## Supported formats and metadata
+
+Recognised extensions: JPG/JPEG, PNG, TIFF, WEBP, BMP, GIF, HEIC/HEIF, CR2, CR3, NEF, ARW, RAF, ORF, RW2, DNG and PSD. Successful decoding depends on the installed libraries and the specific file. RAW and HEIF support requires optional dependencies. RAW EXIF extraction is not implemented in this version.
+
+The application reads available metadata and stores extracted information in SQLite. It does not write to original photographs, existing EXIF/IPTC/XMP data or sidecar files. The catalogue is not a complete copy of every original metadata field.
+
+## Privacy and safety
+
+- Photo processing is local; the application does not upload photographs to an online AI service.
+- The HTTP server binds to `127.0.0.1`. Do not expose its port to the internet or local network.
+- Do not run the programme as administrator or change the source archive during scanning.
+- Never publish your catalogue, thumbnails, backups, model cache, environment or logs to GitHub. They may contain private filenames, photographs or metadata.
+
+## Troubleshooting
+
+| Problem | Suggested action |
+| --- | --- |
+| The browser cannot open the application | Keep the server window open; inspect `startup.log` in the application folder. |
+| The model is unavailable | Run `install-ai-windows.bat` if needed; retry with button 2 or explicitly download with button 1. |
+| Visual search returns no useful results | Confirm the model is ready and rescan any photos indexed without it; try a simpler query. |
+| The new catalogue path has not changed | Use button 9, wait for completion and restart. Button 10 only saves backup preferences. |
+| The catalogue drive is disconnected | Reconnect it before starting the application. |
+| The folder picker does not open | Check for a dialog behind other windows; verify Tkinter is installed, or type the full path manually. |
+| Old interface remains after an update | Stop the previous server, replace programme files, restart and press Ctrl+F5 in the browser. |
+
+## Current limitations
+
+This release is a prototype, not a complete digital asset management system. Automatic object labels and detailed captions, comprehensive ExifTool integration, GPS maps, perceptual duplicate detection, XMP editing, advanced exhibition curation and print-quality filters are not implemented. Visual search uses text/image similarity rather than logical interpretation of queries. Large-archive performance, real-model retrieval quality and Windows native dialogs require further testing. CPU indexing can be slow; GPU acceleration requires a compatible PyTorch/CUDA installation. Dependencies use version ranges rather than a locked environment.
+
+## Updating an existing installation
+
+Stop the application and replace the programme files with the new release. Keep the existing `.venv` if compatible, and do not delete the active catalogue, `storage.json`, thumbnails or backups. Restart the application and refresh the browser. A full rescan is not normally required; newly indexed photos or missing visual vectors and thumbnails may require one.
+
+## Development and Agent Skill
+
+```bash
+python -m pip install -r requirements.txt PyYAML
+python scripts/validate.py
+python -m unittest discover -s tests -v
+```
+
+The repository includes a GitHub Actions workflow for Windows and Linux. See [SKILL.md](SKILL.md) for the Agent Skill and [references/](references/) for the target architecture and safety requirements. Those design documents may describe planned functionality. See [CHANGELOG.md](CHANGELOG.md) for release history.
+
+Agent Skills specification: <https://agentskills.io/specification>.
+
+## Licence
+
+No project licence has been selected yet. Third-party dependencies and model weights retain their respective upstream terms. Model weights are not included in the release ZIP.
